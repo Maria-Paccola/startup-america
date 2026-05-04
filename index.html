@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operação StartUp América</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--green:#3fb950;
+  --purple:#bc8cff;--orange:#f0883e;--red:#f85149;--yellow:#d29922;
+}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.mono{font-family:'Space Mono',monospace}
+.hidden{display:none!important}
+
+/* GRID BG */
+.grid-bg{position:fixed;top:0;left:0;right:0;bottom:0;
+  background-image:linear-gradient(rgba(48,54,61,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(48,54,61,.4) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* SECTIONS */
+section{display:none;position:relative;z-index:1}
+section.active{display:block}
+#s-intro.active,#s-reward.active,#s-final.active{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:2rem;text-align:center}
+#s-missions.active,#s-task.active{display:block;padding:2rem;max-width:860px;margin:0 auto}
+
+/* INTRO */
+.intro-wrap{max-width:660px}
+.badge-top{display:inline-flex;align-items:center;gap:6px;background:rgba(63,185,80,.12);
+  border:1px solid rgba(63,185,80,.3);border-radius:20px;padding:4px 14px;
+  font-size:12px;color:var(--green);letter-spacing:.08em;margin-bottom:1.5rem;font-family:'Space Mono',monospace}
+.badge-top::before{content:'●';font-size:8px}
+.game-title{font-size:clamp(2rem,6vw,3.8rem);font-weight:800;line-height:1.1;margin-bottom:.75rem;
+  background:linear-gradient(135deg,#58a6ff 0%,#bc8cff 50%,#3fb950 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{font-size:1rem;color:var(--text2);margin-bottom:2rem;line-height:1.65;max-width:540px;margin-left:auto;margin-right:auto}
+.xp-display{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+.stat-pill{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px 16px;display:flex;align-items:center;gap:8px;font-family:'Space Mono',monospace;font-size:13px}
+.stat-pill .val{color:var(--accent);font-weight:700;font-size:15px}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-p{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1f6feb,#388bfd);
+  color:#fff;border:none;border-radius:8px;padding:13px 28px;font-size:.95rem;
+  font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(31,111,235,.35)}
+.btn-s{display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;padding:13px 20px;font-size:.9rem;
+  font-family:'Syne',sans-serif;cursor:pointer;transition:border-color .2s,color .2s}
+.btn-s:hover{border-color:var(--accent);color:var(--accent)}
+.howto-box{margin-top:1.5rem;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:1.25rem;text-align:left;max-width:460px;margin-left:auto;margin-right:auto}
+.howto-box h3{font-size:.95rem;margin-bottom:.75rem}
+.howto-body{font-size:.85rem;color:var(--text2);line-height:1.9}
+.howto-body strong{color:var(--text)}
+
+/* MISSIONS */
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.top-title{font-weight:700;font-size:1.15rem}
+.top-sub{font-size:.8rem;color:var(--text2)}
+.prog-wrap{flex:1;min-width:180px;max-width:340px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);
+  margin-bottom:4px;font-family:'Space Mono',monospace}
+.prog-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#1f6feb,#3fb950);border-radius:3px;transition:width .6s ease}
+.missions-grid{display:flex;flex-direction:column;gap:1rem}
+.m-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:1.25rem 1.5rem;cursor:pointer;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+.m-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--card-color,var(--border));transition:width .2s}
+.m-card:hover::before{width:5px}
+.m-card:hover{border-color:var(--card-color,var(--border));transform:translateX(4px)}
+.m-card.locked{opacity:.5;cursor:not-allowed}
+.m-card.locked:hover{transform:none}
+.m-card.done{opacity:.75}
+.m-card.done::after{content:'✓ COMPLETA';position:absolute;top:12px;right:14px;font-size:11px;
+  font-family:'Space Mono',monospace;color:var(--green);background:rgba(63,185,80,.12);
+  border:1px solid rgba(63,185,80,.25);padding:3px 8px;border-radius:4px}
+.m-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.m-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.m-title{font-size:1rem;font-weight:600}
+.m-step{font-size:11px;font-family:'Space Mono',monospace}
+.m-desc{font-size:.875rem;color:var(--text2);line-height:1.5}
+.m-foot{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.xp-badge{font-size:11px;font-family:'Space Mono',monospace;padding:3px 8px;border-radius:4px;
+  background:rgba(88,166,255,.1);color:var(--accent);border:1px solid rgba(88,166,255,.2)}
+.tag{font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid var(--border);
+  color:var(--text2);font-family:'Space Mono',monospace}
+
+/* TASK */
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);
+  font-family:'Space Mono',monospace;margin-bottom:1.5rem}
+.breadcrumb span{cursor:pointer}
+.breadcrumb span:hover{color:var(--accent)}
+.bc-sep{color:var(--border);cursor:default!important}
+.bc-cur{cursor:default!important}
+.t-head{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem}
+.t-icon{width:54px;height:54px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.t-title{font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.t-sub{font-size:.875rem;color:var(--text2)}
+.t-body{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:1.5rem;margin-bottom:1.25rem;line-height:1.7;font-size:.95rem}
+.t-body h3{font-size:.95rem;font-weight:600;margin-bottom:.75rem;color:var(--text)}
+.t-body p{color:var(--text2);font-size:.9rem;line-height:1.65}
+.code-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;
+  font-family:'Space Mono',monospace;font-size:.78rem;line-height:1.8;color:#e6edf3;
+  margin:1rem 0;overflow-x:auto;position:relative;white-space:pre}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text2);font-size:11px;font-family:'Space Mono',monospace;padding:3px 8px;
+  border-radius:4px;cursor:pointer;transition:color .2s,border-color .2s}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.checklist{list-style:none}
+.checklist li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--border);font-size:.9rem;cursor:pointer;transition:color .15s}
+.checklist li:last-child{border-bottom:none}
+.checklist li:hover{color:var(--accent)}
+.check-box{width:18px;height:18px;border:1.5px solid var(--border);border-radius:4px;flex-shrink:0;
+  margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;
+  transition:background .2s,border-color .2s}
+.checklist li.checked .check-box{background:var(--green);border-color:var(--green);color:#0d1117}
+.checklist li.checked{text-decoration:line-through;color:var(--text2)}
+.tip-box{background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.2);border-radius:8px;
+  padding:1rem 1.25rem;margin:1rem 0;font-size:.875rem;color:var(--text2)}
+.tip-lbl{font-size:11px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:4px;letter-spacing:.06em}
+.warn-box{background:rgba(240,136,62,.06);border:1px solid rgba(240,136,62,.2);border-radius:8px;
+  padding:1rem 1.25rem;margin:1rem 0;font-size:.875rem;color:var(--text2)}
+.warn-lbl{font-size:11px;font-family:'Space Mono',monospace;color:var(--orange);margin-bottom:4px;letter-spacing:.06em}
+.steps-ol{padding-left:1.25rem;color:var(--text2);font-size:.875rem;line-height:2.1}
+.t-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:.5rem;margin-bottom:3rem}
+
+/* QUIZ */
+.quiz-opts{display:flex;flex-direction:column;gap:8px;margin:1rem 0}
+.q-opt{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;
+  cursor:pointer;font-size:.875rem;transition:border-color .2s,color .2s;text-align:left;
+  color:var(--text);font-family:'Syne',sans-serif;width:100%}
+.q-opt:hover{border-color:var(--accent);color:var(--accent)}
+.q-opt.correct{background:rgba(63,185,80,.1);border-color:var(--green);color:var(--green)}
+.q-opt.wrong{background:rgba(248,81,73,.1);border-color:var(--red);color:var(--red)}
+.q-opt:disabled{cursor:not-allowed}
+
+/* REWARD */
+.reward-icon{font-size:5rem;margin-bottom:1rem;animation:bounce .6s ease}
+@keyframes bounce{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.reward-title{font-size:2rem;font-weight:800;margin-bottom:.5rem}
+.reward-desc{color:var(--text2);margin-bottom:.75rem}
+.xp-gained{font-size:3rem;font-weight:800;color:var(--accent);font-family:'Space Mono',monospace;margin:.5rem 0}
+.stars-row{font-size:1.5rem;display:flex;gap:4px;justify-content:center;margin:.5rem 0}
+
+/* FINAL */
+.final-title{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;
+  background:linear-gradient(135deg,#58a6ff,#bc8cff,#3fb950);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem}
+.final-desc{color:var(--text2);max-width:420px;margin:0 auto 1.5rem;font-size:.95rem;line-height:1.6}
+.certificate{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:2rem;max-width:480px;margin:0 auto;position:relative}
+.certificate::before{content:'';position:absolute;inset:0;border-radius:14px;padding:1px;
+  background:linear-gradient(135deg,#58a6ff,#bc8cff,#3fb950);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.cert-title{font-size:.7rem;letter-spacing:.15em;color:var(--text2);margin-bottom:.5rem;font-family:'Space Mono',monospace}
+.cert-name{font-size:1.8rem;font-weight:800;margin-bottom:.5rem}
+.cert-div{width:60px;height:2px;background:linear-gradient(90deg,#58a6ff,#3fb950);margin:.75rem auto}
+.cert-desc{font-size:.875rem;color:var(--text2);line-height:1.6}
+.cert-xp{font-size:.75rem;color:var(--text2);margin-top:.5rem;font-family:'Space Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- TELA INICIAL -->
+<section id="s-intro" class="active">
+  <div class="intro-wrap">
+    <div class="badge-top">STARTUP CONSULTORIA TECNOLÓGICA</div>
+    <h1 class="game-title">Operação StartUp América</h1>
+    <p class="subtitle">O Repositório do Futuro — aprenda GitHub de forma profissional documentando a evolução tecnológica das Américas</p>
+    <div class="xp-display">
+      <div class="stat-pill">⭐ <span class="val" id="xp-intro">0</span> XP</div>
+      <div class="stat-pill">📋 <span class="val" id="miss-intro">0/5</span> Missões</div>
+      <div class="stat-pill">🏆 <span class="val" id="rank-intro">Iniciante</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-p" onclick="goMissions()">🚀 Iniciar Missão</button>
+      <button class="btn-s" onclick="toggleHowto()">📖 Como Funciona</button>
+    </div>
+    <div id="howto" class="howto-box hidden">
+      <h3>Como funciona?</h3>
+      <div class="howto-body">
+        1. Complete <strong>5 missões</strong> em ordem<br>
+        2. Cada missão tem tutorial + checklist interativo<br>
+        3. Ganhe <strong>XP</strong> ao completar tarefas<br>
+        4. Responda quizzes para bônus de XP<br>
+        5. No final, receba seu <strong>Certificado Digital</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TELA DE MISSÕES -->
+<section id="s-missions">
+  <div class="top-bar">
+    <div>
+      <div class="top-title">Missões</div>
+      <div class="top-sub mono">startup-america / roadmap</div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-lbl"><span>Progresso</span><span id="prog-pct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="stat-pill">⭐ <span class="val" id="xp-top">0</span> XP</div>
+  </div>
+  <div class="missions-grid" id="missions-grid"></div>
+</section>
+
+<!-- TELA DE TAREFA -->
+<section id="s-task">
+  <div class="breadcrumb">
+    <span onclick="goMissions()">← Missões</span>
+    <span class="bc-sep">/</span>
+    <span id="task-bc" class="bc-cur">Missão</span>
+  </div>
+  <div id="task-content"></div>
+</section>
+
+<!-- TELA DE RECOMPENSA -->
+<section id="s-reward">
+  <div class="reward-icon" id="r-icon">🎉</div>
+  <h1 class="reward-title" id="r-title">Missão Completa!</h1>
+  <p class="reward-desc" id="r-desc"></p>
+  <div class="xp-gained" id="r-xp">+150 XP</div>
+  <div class="stars-row" id="r-stars">⭐⭐⭐</div>
+  <div class="btn-row" style="margin-top:1.5rem">
+    <button class="btn-p" id="btn-next" onclick="nextMission()">Próxima Missão →</button>
+    <button class="btn-s" onclick="goMissions()">Ver Todas</button>
+  </div>
+</section>
+
+<!-- TELA FINAL -->
+<section id="s-final">
+  <div class="reward-icon">🏆</div>
+  <h1 class="final-title">Operação Concluída!</h1>
+  <p class="final-desc">Você dominou o GitHub e criou um portfólio de impacto social. Sua startup está pronta!</p>
+  <div class="certificate">
+    <div class="cert-title">CERTIFICADO DE CONCLUSÃO</div>
+    <div style="font-size:2.5rem;margin:.5rem 0">🎓</div>
+    <div class="cert-name">StartUp América</div>
+    <div class="cert-div"></div>
+    <div class="cert-desc">Concluiu todas as missões da Operação StartUp América com excelência em colaboração digital, Markdown e uso profissional do GitHub.</div>
+    <div class="stars-row" style="margin:1rem 0">⭐⭐⭐⭐⭐</div>
+    <div class="cert-xp">Total: <span id="final-xp" style="color:var(--accent)">0</span> XP · Rank: Desenvolvedor Sênior</div>
+  </div>
+  <div class="btn-row" style="margin-top:1.5rem">
+    <button class="btn-p" onclick="resetGame()">🔄 Jogar Novamente</button>
+    <button class="btn-s" onclick="goMissions()">📋 Ver Missões</button>
+  </div>
+</section>
+
+<script>
+// =============================================================
+//  DADOS DAS MISSÕES
+// =============================================================
+var MISSIONS = [
+  {
+    id:0, title:"The Setup — Criar o Repositório", step:"MISSÃO 01",
+    icon:"📁", color:"#58a6ff", bg:"rgba(88,166,255,.12)", xp:120,
+    tags:["GitHub","Repositório","README"],
+    desc:"Crie seu repositório público e configure a estrutura base da startup.",
+    intro:"Toda startup começa com um repositório! Aqui você vai criar a base do seu projeto no GitHub, configurar o nome certo e entender a estrutura de arquivos.",
+    sections:[
+      {type:"steps", title:"Passo a Passo", items:[
+        "Acesse <strong>github.com</strong> e faça login (ou crie uma conta gratuita)",
+        "Clique no <strong>+</strong> no canto superior direito → <strong>New repository</strong>",
+        "Digite o nome: <code>startup-america-[nome-do-grupo]</code>",
+        "Marque a opção <strong>Public</strong>",
+        "Marque <strong>Add a README file</strong>",
+        "Clique em <strong>Create repository</strong> 🎉"
+      ]},
+      {type:"tip", label:"💡 Dica", text:"O <strong>README.md</strong> é a VITRINE do seu projeto! É a primeira coisa que qualquer pessoa vê ao entrar no repositório. Pense nele como a capa do seu portfólio digital."},
+      {type:"code", label:"Exemplos de nome válidos",
+        code:"startup-america-grupo-alfa\nstartup-america-equipe-tecnologia\nstartup-america-inovadores-2025"},
+      {type:"warn", label:"⚠️ Atenção", text:"Não use espaços nem acentos no nome! Use hífens ( - ) para separar palavras. Letras minúsculas são o padrão do setor."}
+    ],
+    checklist:[
+      "Criei minha conta no GitHub",
+      "Criei o repositório com o nome correto",
+      "Marquei como Public",
+      "O README.md foi criado automaticamente",
+      "Consigo ver o repositório na tela"
+    ],
+    quiz:{
+      q:"Por que o repositório deve ser Public?",
+      opts:["Para o GitHub cobrar menos","Para colegas verem, comentarem e darem estrelas","Porque privado não aceita README","Para aparecer no Google mais rápido"],
+      c:1, explain:"Repositórios públicos permitem colaboração: colegas podem ver seu trabalho, abrir Issues, enviar Pull Requests e dar estrelas — tudo parte da atividade!"
+    }
+  },
+  {
+    id:1, title:"Linha do Tempo Pro — Dominando Markdown", step:"MISSÃO 02",
+    icon:"📝", color:"#bc8cff", bg:"rgba(188,140,255,.12)", xp:180,
+    tags:["Markdown","Tabelas","Badges","README"],
+    desc:"Escreva a Linha do Tempo tecnológica com Markdown profissional no README.md.",
+    intro:"Markdown é a linguagem dos desenvolvedores para formatar texto. Com ela você transforma um arquivo .txt comum em uma página elegante e profissional no GitHub.",
+    sections:[
+      {type:"code", label:"Estrutura base do README.md — Copie e personalize!",
+        code:"# 🌎 Startup América — Linha do Tempo Tecnológica\n\n> **Grupo:** [Nome do Grupo]\n> **Turma:** [Sua Turma]\n\n---\n\n## 🌱 Marcos Tecnológicos\n\n### 1. Agricultura de Precisão\n\n| Ano  | Invenção               | Setor   | Impacto      |\n|------|------------------------|---------|--------------|\n| 1990 | GPS agrícola           | Rural   | Alto         |\n| 2010 | Drones de pulverização | Agro    | Muito Alto   |\n| 2020 | IA para colheita       | Agro/TI | Transformador|\n\n### 2. Comunicação Digital\n\n| Ano  | Invenção       | Setor       | Impacto        |\n|------|----------------|-------------|----------------|\n| 1991 | World Wide Web | Todos       | Revolucionário |\n| 2007 | Smartphone     | Comunicação | Transformador  |\n| 2023 | IA Generativa  | Tech/Edu    | Em definição   |"},
+      {type:"code", label:"Badges do Shields.io — Cole no README!",
+        code:"![Setor: Rural](https://img.shields.io/badge/Setor-Rural-green)\n![Impacto: Alto](https://img.shields.io/badge/Impacto-Alto-blue)\n![Status: Ativo](https://img.shields.io/badge/Status-Ativo-brightgreen)\n![Tech: IA](https://img.shields.io/badge/Tech-IA-purple)"},
+      {type:"tip", label:"🚀 Guia Rápido de Markdown",
+        text:"<code>#</code> Título grande &nbsp;|&nbsp; <code>##</code> Subtítulo &nbsp;|&nbsp; <code>**texto**</code> negrito &nbsp;|&nbsp; <code>*texto*</code> itálico &nbsp;|&nbsp; <code>:rocket:</code> emoji &nbsp;|&nbsp; <code>![alt](url)</code> imagem"},
+      {type:"steps", title:"Como editar o README", items:[
+        "No repositório, clique no arquivo <strong>README.md</strong>",
+        "Clique no ícone de lápis ✏️ (Edit this file)",
+        "Cole o código acima e personalize com dados reais",
+        "Adicione os 4 marcos: Agricultura, Comunicação, Biotecnologia, Profissões",
+        "Clique em <strong>Commit changes</strong>",
+        "Veja o resultado — parece um site profissional!"
+      ]}
+    ],
+    checklist:[
+      "Editei o README.md no GitHub",
+      "Adicionei o cabeçalho com nome do grupo e turma",
+      "Criei tabela para Agricultura de Precisão",
+      "Criei tabela para Comunicação Digital",
+      "Criei tabela para Biotecnologia",
+      "Criei tabela para Profissões do Futuro",
+      "Adicionei pelo menos 2 badges do Shields.io",
+      "Adicionei emojis e imagens ao README"
+    ],
+    quiz:{
+      q:"Em Markdown, como criar uma tabela?",
+      opts:["Usando &lt;table&gt; como no HTML","Com | para colunas e --- para separar cabeçalho","Indentando com 4 espaços","Usando ## antes de cada linha"],
+      c:1, explain:"Tabelas Markdown usam | para separar colunas e --- para separar cabeçalho dos dados. Simples e poderoso!"
+    }
+  },
+  {
+    id:2, title:"Issues — Relatando Desigualdades Digitais", step:"MISSÃO 03",
+    icon:"🐛", color:"#f0883e", bg:"rgba(240,136,62,.12)", xp:150,
+    tags:["Issues","Problemas Sociais","Colaboração"],
+    desc:"Abra 2 Issues com problemas de exclusão digital e comente nas Issues dos colegas.",
+    intro:"No GitHub, Issues são usadas para reportar problemas e discutir soluções. Você vai usá-las para documentar problemas sociais reais e propor soluções — como um verdadeiro consultor de TI!",
+    sections:[
+      {type:"steps", title:"Como abrir uma Issue", items:[
+        "No seu repositório, clique na aba <strong>Issues</strong>",
+        "Clique no botão verde <strong>New issue</strong>",
+        "Dê um título claro ao problema social",
+        "Descreva o problema com detalhes no campo de texto",
+        "Use Markdown para formatar: listas, negrito, links",
+        "Clique em <strong>Submit new issue</strong>"
+      ]},
+      {type:"code", label:"Exemplo de Issue bem escrita",
+        code:"## Problema: Falta de internet em comunidades rurais\n\n**Localização:** Zona rural do Norte do Brasil\n\n**Descrição:**\nComunidades agrícolas sem internet de qualidade não conseguem usar:\n- Monitoramento por drone\n- Previsão do tempo digital\n- Venda online de produtos\n\n**Dados:**\n- 40% dos municípios têm cobertura 4G insuficiente\n- Agricultores perdem até 30% da safra por falta de informação\n\n**Impacto social:** Alta exclusão digital no campo"},
+      {type:"tip", label:"💡 Sugestões de temas para Issues",
+        text:"Precarização de entregadores de apps &nbsp;|&nbsp; Exclusão digital de idosos &nbsp;|&nbsp; Falta de internet em favelas &nbsp;|&nbsp; Analfabetismo digital no campo &nbsp;|&nbsp; Desigualdade no acesso a computadores nas escolas"},
+      {type:"steps", title:"Como comentar na Issue de outro grupo", items:[
+        "Acesse o repositório do grupo colega",
+        "Clique na aba <strong>Issues</strong>",
+        "Abra uma Issue existente",
+        "Proponha uma solução tecnológica ou política pública no comentário",
+        "Mencione apps, leis, programas governamentais ou IA",
+        "Clique em <strong>Comment</strong>"
+      ]}
+    ],
+    checklist:[
+      "Abri a Issue #1 com título e descrição detalhada",
+      "Abri a Issue #2 com outro problema social",
+      "Usei Markdown na descrição (listas, negrito)",
+      "Comentei na Issue de pelo menos 1 grupo colega",
+      "Meu comentário propõe uma solução criativa"
+    ],
+    quiz:{
+      q:"Para que servem Issues no GitHub na vida real?",
+      opts:["Avisos automáticos de erros de código","Para reportar bugs, discutir ideias e organizar tarefas em equipe","São e-mails do GitHub para usuários","Arquivos de configuração do repositório"],
+      c:1, explain:"Times de tecnologia usam Issues para organizar todo o trabalho: bugs, novas funcionalidades, discussões e decisões. Você está usando a mesma ferramenta de empresas como Google e Microsoft!"
+    }
+  },
+  {
+    id:3, title:"Fork & Pull Request — A Inovação Colaborativa", step:"MISSÃO 04",
+    icon:"🔀", color:"#3fb950", bg:"rgba(63,185,80,.12)", xp:200,
+    tags:["Fork","Pull Request","Open Source"],
+    desc:"Faça Fork do repositório de outro grupo e envie um PR com uma Profissão do Futuro.",
+    intro:"Fork e Pull Request são o coração do Open Source! Você copia um projeto, melhora, e propõe de volta. É assim que desenvolvedores colaboram em projetos como Linux, React e Python!",
+    sections:[
+      {type:"steps", title:"Como fazer um Fork", items:[
+        "Acesse o repositório de outro grupo colega",
+        "Clique no botão <strong>Fork</strong> no canto superior direito",
+        "Escolha sua conta como destino e confirme",
+        "Uma cópia do repositório aparecerá no seu perfil!",
+        "Edite o README.md adicionando uma Profissão do Futuro",
+        "Faça o <strong>commit</strong> das alterações"
+      ]},
+      {type:"code", label:"Exemplo — Profissão do Futuro para adicionar",
+        code:"## 💼 Profissão Sugerida pelo Grupo [Seu Nome]\n\n### Engenheiro de Ética em IA\n\n| Campo            | Detalhe                                    |\n|------------------|--------------------------------------------|\n| **Área**         | Tecnologia / Direito / Filosofia           |\n| **Salário 2030** | R$ 15.000 – R$ 40.000/mês                  |\n| **Por que?**     | Garante que sistemas de IA sejam justos    |\n| **Habilidades**  | Python, Direito Digital, Estatística       |\n\n> 💡 *Adicionado via Pull Request pelo grupo [Seu Nome]*"},
+      {type:"steps", title:"Como enviar o Pull Request", items:[
+        "No seu Fork, clique em <strong>Contribute</strong>",
+        "Clique em <strong>Open pull request</strong>",
+        "Título sugerido: <em>Adiciona profissão: Engenheiro de Ética em IA</em>",
+        "Na descrição, explique por que essa profissão é importante",
+        "Clique em <strong>Create pull request</strong>",
+        "Aguarde o outro grupo revisar e aceitar!"
+      ]},
+      {type:"tip", label:"🎯 Profissões do Futuro para sugerir",
+        text:"Engenheiro de Ética em IA &nbsp;|&nbsp; Arquiteto de Metaverso &nbsp;|&nbsp; Especialista em Carbono Digital &nbsp;|&nbsp; Médico de Dados &nbsp;|&nbsp; Designer de Experiências de IA &nbsp;|&nbsp; Jornalista de Algoritmos"}
+    ],
+    checklist:[
+      "Encontrei o repositório de outro grupo para Fork",
+      "Cliquei em Fork e a cópia apareceu no meu perfil",
+      "Editei o README com uma Profissão do Futuro",
+      "Fiz o commit das alterações",
+      "Abri o Pull Request com título e descrição",
+      "O grupo colega recebeu e revisou meu PR"
+    ],
+    quiz:{
+      q:"O que acontece quando aceitam seu Pull Request?",
+      opts:["Seu repositório é deletado","Suas alterações são incorporadas ao repositório original","Você ganha acesso permanente ao repo deles","Um e-mail é enviado ao professor automaticamente"],
+      c:1, explain:"Ao aceitar (merge) um PR, suas contribuições passam a fazer parte do projeto original. É assim que o open source funciona!"
+    }
+  },
+  {
+    id:4, title:"Stars & Networking — O Ranking da Turma", step:"MISSÃO 05",
+    icon:"⭐", color:"#d29922", bg:"rgba(210,153,34,.12)", xp:100,
+    tags:["Stars","Networking","Portfólio"],
+    desc:"Dê estrelas nos melhores repositórios, finalize o portfólio e apresente ao vivo.",
+    intro:"No GitHub, uma estrela é como um like — mostra que você aprecia o trabalho de alguém. Profissionais usam estrelas para avaliar a popularidade de projetos. Hora de criar o ranking da turma!",
+    sections:[
+      {type:"steps", title:"Como dar estrelas", items:[
+        "Acesse o repositório de cada grupo da turma",
+        "Clique no botão <strong>⭐ Star</strong> no canto superior direito",
+        "A estrela aparece no contador público do repositório",
+        "Dê estrelas nos repos mais bem organizados e criativos",
+        "Veja quantas estrelas o seu repositório recebeu!",
+        "O repositório mais estrelado vence o ranking"
+      ]},
+      {type:"code", label:"Seção final para adicionar ao README",
+        code:"---\n\n## 📊 Métricas do Projeto\n\n![Stars](https://img.shields.io/github/stars/SEU-USUARIO/REPO?style=social)\n![Forks](https://img.shields.io/github/forks/SEU-USUARIO/REPO?style=social)\n![Issues](https://img.shields.io/github/issues/SEU-USUARIO/REPO)\n\n## 👥 Nossa Equipe\n\n| Membro | Função na Startup  | GitHub   |\n|--------|--------------------|----------|\n| [Nome] | CEO / Apresentador | @usuario |\n| [Nome] | CTO / Dev Markdown | @usuario |\n| [Nome] | CMO / Designer     | @usuario |\n\n## 🎯 Nossa Missão\n\n> Usar tecnologia para reduzir as desigualdades digitais nas Américas."},
+      {type:"tip", label:"🏆 Critérios de Avaliação Final",
+        text:"✅ Qualidade do README (tabelas, badges, emojis) &nbsp;|&nbsp; ✅ Profundidade das Issues &nbsp;|&nbsp; ✅ Criatividade do Pull Request &nbsp;|&nbsp; ✅ Engajamento (estrelas, comentários)"},
+      {type:"warn", label:"🎤 Dica para a Apresentação",
+        text:"Mostre o repositório no projetor! Demonstre o README, abra uma Issue ao vivo e mostre os Pull Requests recebidos. O GitHub É a sua apresentação — sem PowerPoint necessário!"}
+    ],
+    checklist:[
+      "Dei estrelas em pelo menos 3 repositórios de colegas",
+      "Adicionei badges dinâmicos de Stars/Forks/Issues",
+      "Adicionei a tabela da equipe com funções criativas",
+      "Revisei os Pull Requests recebidos",
+      "O repositório está 100% público e apresentável",
+      "Estou pronto para apresentar ao vivo no GitHub!"
+    ],
+    quiz:{
+      q:"Por que empresas de tecnologia valorizam um GitHub bem estruturado?",
+      opts:["GitHub paga salário para repos populares","Demonstra habilidades reais de colaboração, sendo um portfólio profissional","É obrigatório por lei para trabalhar com TI","O número de estrelas define o salário automaticamente"],
+      c:1, explain:"Recrutadores de TI verificam o GitHub dos candidatos para avaliar projetos reais, colaborações e qualidade. Seu repositório já pode ser o início do seu portfólio profissional!"
+    }
+  }
+];
+
+// =============================================================
+//  ESTADO
+// =============================================================
+var G = { xp:0, done:[], bonus:[] };
+
+function save(){ try{ localStorage.setItem('sa_v2', JSON.stringify(G)); }catch(e){} }
+function load(){
+  try{
+    var s = localStorage.getItem('sa_v2');
+    if(s){ var p=JSON.parse(s); G.xp=p.xp||0; G.done=p.done||[]; G.bonus=p.bonus||[]; }
+  }catch(e){}
+}
+
+// =============================================================
+//  NAVEGAÇÃO
+// =============================================================
+function show(id){
+  document.querySelectorAll('section').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function goIntro(){ updateIntro(); show('s-intro'); }
+function goMissions(){ renderMissions(); show('s-missions'); }
+
+function updateIntro(){
+  document.getElementById('xp-intro').textContent = G.xp;
+  document.getElementById('miss-intro').textContent = G.done.length+'/5';
+  var ranks=['Iniciante','Júnior','Pleno','Sênior','Dev Líder'];
+  document.getElementById('rank-intro').textContent = ranks[Math.min(G.done.length,4)];
+}
+
+function toggleHowto(){
+  document.getElementById('howto').classList.toggle('hidden');
+}
+
+// =============================================================
+//  MISSÕES
+// =============================================================
+function renderMissions(){
+  document.getElementById('xp-top').textContent = G.xp;
+  var pct = Math.round(G.done.length/MISSIONS.length*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+
+  var grid = document.getElementById('missions-grid');
+  grid.innerHTML = '';
+  MISSIONS.forEach(function(m, i){
+    var done   = G.done.indexOf(m.id)>=0;
+    var locked = i>0 && G.done.indexOf(MISSIONS[i-1].id)<0;
+    var card   = document.createElement('div');
+    card.className = 'm-card'+(locked?' locked':'')+(done?' done':'');
+    card.style.setProperty('--card-color', m.color);
+    card.innerHTML =
+      '<div class="m-head">'+
+        '<div class="m-icon" style="background:'+m.bg+'">'+m.icon+'</div>'+
+        '<div>'+
+          '<div class="m-step mono" style="color:'+m.color+'">'+m.step+'</div>'+
+          '<div class="m-title">'+m.title+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="m-desc">'+m.desc+'</div>'+
+      '<div class="m-foot">'+
+        '<span class="xp-badge">+'+m.xp+' XP</span>'+
+        m.tags.map(function(t){ return '<span class="tag">'+t+'</span>'; }).join('')+
+      '</div>';
+    if(!locked) card.onclick = function(){ openTask(m.id); };
+    grid.appendChild(card);
+  });
+}
+
+// =============================================================
+//  TAREFA
+// =============================================================
+function openTask(id){
+  var m = MISSIONS[id];
+  document.getElementById('task-bc').textContent = m.title;
+
+  var html =
+    '<div class="t-head">'+
+      '<div class="t-icon" style="background:'+m.bg+'">'+m.icon+'</div>'+
+      '<div>'+
+        '<div class="mono" style="font-size:11px;color:'+m.color+';letter-spacing:.1em;margin-bottom:4px">'+m.step+'</div>'+
+        '<div class="t-title">'+m.title+'</div>'+
+        '<div class="t-sub">+'+m.xp+' XP ao completar</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="t-body"><p>'+m.intro+'</p>';
+
+  m.sections.forEach(function(sec){
+    if(sec.type==='steps'){
+      html += '<h3 style="margin-top:1.25rem">'+sec.title+'</h3><ol class="steps-ol">';
+      sec.items.forEach(function(it){ html += '<li>'+it+'</li>'; });
+      html += '</ol>';
+    }
+    if(sec.type==='code'){
+      html +=
+        '<h3 style="margin-top:1.25rem;color:var(--text2);font-size:.85rem">'+sec.label+'</h3>'+
+        '<div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copiar</button>'+esc(sec.code)+'</div>';
+    }
+    if(sec.type==='tip'){
+      html +=
+        '<div class="tip-box"><div class="tip-lbl">'+sec.label+'</div>'+sec.text+'</div>';
+    }
+    if(sec.type==='warn'){
+      html +=
+        '<div class="warn-box"><div class="warn-lbl">'+sec.label+'</div>'+sec.text+'</div>';
+    }
+  });
+
+  html += '</div>';
+
+  // Checklist
+  html += '<div class="t-body"><h3 style="margin-bottom:1rem">✅ Checklist da Missão</h3><ul class="checklist" id="cl-'+id+'">';
+  m.checklist.forEach(function(item, ci){
+    html +=
+      '<li id="ci-'+id+'-'+ci+'" onclick="toggleCheck('+id+','+ci+')">'+
+        '<div class="check-box" id="cb-'+id+'-'+ci+'"></div>'+
+        '<span>'+item+'</span>'+
+      '</li>';
+  });
+  html += '</ul></div>';
+
+  // Quiz
+  html +=
+    '<div class="t-body">'+
+      '<h3 style="margin-bottom:.75rem">🧠 Quiz — Ganhe bônus de XP!</h3>'+
+      '<p style="color:var(--text);font-size:.95rem;margin-bottom:1rem">'+m.quiz.q+'</p>'+
+      '<div class="quiz-opts">';
+  m.quiz.opts.forEach(function(opt, oi){
+    html += '<button class="q-opt" id="qo-'+id+'-'+oi+'" onclick="answerQuiz('+id+','+oi+','+m.quiz.c+')">'+opt+'</button>';
+  });
+  html += '</div><div id="qr-'+id+'" style="font-size:.875rem;margin-top:.75rem"></div></div>';
+
+  // Ação
+  var done = G.done.indexOf(id)>=0;
+  html +=
+    '<div class="t-actions">'+
+      '<button class="btn-p" onclick="completeMission('+id+')" '+
+        (done?'style="opacity:.55;cursor:default"':'')+'>'+
+        (done?'✓ Missão Completa':'🎯 Marcar como Completa')+
+      '</button>'+
+      '<button class="btn-s" onclick="goMissions()">← Voltar</button>'+
+    '</div>';
+
+  document.getElementById('task-content').innerHTML = html;
+  show('s-task');
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyCode(btn){
+  var text = btn.parentElement.innerText.replace(/^copiar\n?|^copiado!\n?/gm,'').trim();
+  navigator.clipboard.writeText(text).catch(function(){});
+  btn.textContent = 'copiado!';
+  setTimeout(function(){ btn.textContent='copiar'; }, 2000);
+}
+
+function toggleCheck(mid, ci){
+  var li = document.getElementById('ci-'+mid+'-'+ci);
+  var cb = document.getElementById('cb-'+mid+'-'+ci);
+  li.classList.toggle('checked');
+  cb.textContent = li.classList.contains('checked') ? '✓' : '';
+}
+
+function answerQuiz(mid, chosen, correct){
+  var btns = document.querySelectorAll('[id^="qo-'+mid+'-"]');
+  btns.forEach(function(btn, i){
+    btn.disabled = true;
+    if(i===correct) btn.classList.add('correct');
+    else if(i===chosen && chosen!==correct) btn.classList.add('wrong');
+  });
+  var res = document.getElementById('qr-'+mid);
+  var m   = MISSIONS[mid];
+  if(chosen===correct){
+    if(G.bonus.indexOf(mid)<0){ G.xp+=30; G.bonus.push(mid); save(); }
+    res.innerHTML = '<span style="color:var(--green)">✓ Correto! +30 XP bônus. '+m.quiz.explain+'</span>';
+  } else {
+    res.innerHTML = '<span style="color:var(--orange)">× Quase! '+m.quiz.explain+'</span>';
+  }
+}
+
+// =============================================================
+//  COMPLETAR / RECOMPENSA
+// =============================================================
+function completeMission(id){
+  if(G.done.indexOf(id)>=0) return;
+  var m = MISSIONS[id];
+  G.xp += m.xp;
+  G.done.push(id);
+  save();
+
+  document.getElementById('r-icon').textContent  = m.icon;
+  document.getElementById('r-title').textContent = 'Missão Completa!';
+  document.getElementById('r-desc').textContent  = m.title;
+  document.getElementById('r-xp').textContent    = '+'+m.xp+' XP';
+  var n = G.done.length;
+  document.getElementById('r-stars').textContent = n>=4?'⭐⭐⭐':n>=2?'⭐⭐':'⭐';
+
+  var isLast = n===MISSIONS.length;
+  var btn = document.getElementById('btn-next');
+  btn.textContent = isLast ? '🏆 Ver Certificado →' : 'Próxima Missão →';
+  btn.onclick     = isLast ? showFinal : nextMission;
+
+  show('s-reward');
+}
+
+function nextMission(){
+  var next = G.done.length;
+  if(next < MISSIONS.length) openTask(next);
+  else showFinal();
+}
+
+function showFinal(){
+  document.getElementById('final-xp').textContent = G.xp;
+  show('s-final');
+}
+
+function resetGame(){
+  G = { xp:0, done:[], bonus:[] };
+  save();
+  updateIntro();
+  show('s-intro');
+}
+
+// INICIALIZA
+load();
+updateIntro();
+</script>
+</body>
+</html>
